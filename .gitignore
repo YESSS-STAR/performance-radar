@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.test-vscode/
+release/
+*.vsix
+*.tgz
+*.log
+benchmark-results.jsonl
+.DS_Store

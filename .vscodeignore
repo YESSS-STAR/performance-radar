@@ -1,0 +1,15 @@
+src/**
+types/**
+scripts/**
+test/**
+.github/**
+.git/**
+.gitignore
+.vscodeignore
+.test-vscode/**
+release/**
+*.vsix
+*.jsonl
+tsconfig.json
+package-lock.json
+AGENTS.md

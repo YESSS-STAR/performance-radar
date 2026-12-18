@@ -1,0 +1,52 @@
+import type { Rule, Severity } from './model';
+
+function rule(id: string, category: string, title: string, severity: Severity, explanation: string,
+  conditions: string, suggestion: string, reference?: string, example?: string): Rule {
+  return { id, category, title, severity, confidence: 'potential', explanation, conditions, suggestion, reference, example };
+}
+
+export const rules = [
+  rule('PR001', 'Algorithms', 'Nested loops', 'medium',
+    'One explicit loop executes within another loop.',
+    'Cost depends on how many iterations each loop runs. Early exits, fixed bounds and correlated sizes can change the cost.',
+    'Check the iteration bounds and profile representative inputs before restructuring.'),
+  rule('PR002', 'Algorithms', 'Repeated linear search', 'medium',
+    'A collection search can repeat during each iteration.',
+    'For ordinary arrays with a full scan, a static upper estimate is O(n × m) for n outer iterations and m candidates. Early exits and custom methods can change this.',
+    'Consider an index when the collection is stable. Account for index memory, duplicate keys, mutation and equality semantics.',
+    'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map',
+    'For stable, unique IDs: const byId = new Map(rows.map(row => [row.id, row])); then use byId.get(id).'),
+  rule('PR003', 'Algorithms', 'Sorting inside a loop', 'medium',
+    'Sorting may reorganize an entire collection on each iteration.',
+    'This can matter when the collection is large or unchanged between iterations. The cost depends on the implementation and comparator.',
+    'Sort once when the input and comparator are stable. Preserve the mutation behavior of sort().',
+    'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort'),
+  rule('PR004', 'Memory', 'Repeated collection copy', 'medium',
+    'Collection copying inside a loop can repeatedly allocate new arrays.',
+    'The cost grows with copied elements and may increase garbage collection pressure.',
+    'Where mutation is allowed, build a result incrementally. Preserve aliasing and immutability guarantees.'),
+  rule('PR005', 'Async', 'Await inside a loop', 'low',
+    'An await can delay the next iteration until the current operation completes.',
+    'This matters when each iteration performs slow work and iterations are independent. Ordering, dependencies and rate limits often justify sequential execution.',
+    'Check dependencies, ordering and side effects. Consider bounded concurrency only when all three permit it.',
+    'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await'),
+  rule('PR006', 'Async', 'Synchronous Node.js filesystem call in async code', 'high',
+    'The imported Node.js filesystem API performs this operation synchronously.',
+    'Latency depends on the filesystem and operation. It can block other work in the same JavaScript thread.',
+    'Consider the corresponding node:fs/promises API and explicitly handle errors.',
+    'https://nodejs.org/api/fs.html#promises-api'),
+  rule('PR007', 'Async', 'Fetch inside a loop', 'medium',
+    'Each iteration can start a separate fetch request.',
+    'Network latency and server rate limits can dominate when many requests run.',
+    'Check for duplicate requests, caching or a batch endpoint. Preserve ordering and rate limits.'),
+  rule('PR008', 'Frontend', 'Inline callback in JSX', 'low',
+    'An inline function creates a new reference whenever this JSX expression runs.',
+    'Reference changes can invalidate memoization when passed to a memoized custom component.',
+    'Profile the child before stabilizing the callback. Preserve dependencies and closure semantics.',
+    'https://react.dev/reference/react/useCallback'),
+  rule('PR009', 'Database', 'Possible query inside a loop', 'medium',
+    'A recognizable Prisma client query appears inside a loop, where it can issue one query per iteration.',
+    'Query count and latency can grow with the collection size. Transaction semantics and relation loading settings matter.',
+    'Inspect actual query logs. Consider a set-based query or relation loading if it preserves filtering and transaction behavior.',
+    'https://www.prisma.io/docs/orm/prisma-client/queries/query-optimization-performance')
+];

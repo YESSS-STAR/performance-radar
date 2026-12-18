@@ -1,0 +1,276 @@
+{
+  "name": "performance-radar",
+  "displayName": "Performance Radar",
+  "description": "Review static performance risks in JavaScript and TypeScript.",
+  "publisher": "yesss-star",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "keywords": [
+    "javascript",
+    "typescript",
+    "static analysis",
+    "performance"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YESSS-STAR/performance-radar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YESSS-STAR/performance-radar/issues"
+  },
+  "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#111827",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "performanceRadar.scanWorkspace",
+        "title": "Scan Workspace",
+        "category": "Performance Radar",
+        "icon": "$(search)"
+      },
+      {
+        "command": "performanceRadar.cancelScan",
+        "title": "Cancel Scan",
+        "category": "Performance Radar",
+        "icon": "$(stop-circle)"
+      },
+      {
+        "command": "performanceRadar.scanFile",
+        "title": "Scan Current File",
+        "category": "Performance Radar"
+      },
+      {
+        "command": "performanceRadar.scanOpen",
+        "title": "Scan Open Documents",
+        "category": "Performance Radar"
+      },
+      {
+        "command": "performanceRadar.scanFolder",
+        "title": "Scan Folder",
+        "category": "Performance Radar"
+      },
+      {
+        "command": "performanceRadar.search",
+        "title": "Search Findings",
+        "category": "Performance Radar",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "performanceRadar.filter",
+        "title": "Filter by Priority and Confidence",
+        "category": "Performance Radar"
+      },
+      {
+        "command": "performanceRadar.group",
+        "title": "Toggle Grouping by File or Category",
+        "category": "Performance Radar"
+      },
+      {
+        "command": "performanceRadar.exportReport",
+        "title": "Export Report",
+        "category": "Performance Radar",
+        "icon": "$(save)"
+      },
+      {
+        "command": "performanceRadar.openFinding",
+        "title": "Open Finding",
+        "category": "Performance Radar"
+      },
+      {
+        "command": "performanceRadar.ignoreFinding",
+        "title": "Ignore Finding",
+        "category": "Performance Radar"
+      },
+      {
+        "command": "performanceRadar.disableRule",
+        "title": "Disable Finding Rule",
+        "category": "Performance Radar"
+      },
+      {
+        "command": "performanceRadar.resetIgnored",
+        "title": "Reset Ignored Findings",
+        "category": "Performance Radar"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "performanceRadar",
+          "title": "Performance Radar",
+          "icon": "assets/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "performanceRadar": [
+        {
+          "id": "performanceRadar.dashboard",
+          "name": "Findings"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "performanceRadar.scanWorkspace",
+          "when": "view == performanceRadar.dashboard",
+          "group": "navigation@0"
+        },
+        {
+          "command": "performanceRadar.cancelScan",
+          "when": "view == performanceRadar.dashboard",
+          "group": "navigation@1"
+        },
+        {
+          "command": "performanceRadar.search",
+          "when": "view == performanceRadar.dashboard",
+          "group": "navigation@2"
+        },
+        {
+          "command": "performanceRadar.exportReport",
+          "when": "view == performanceRadar.dashboard",
+          "group": "navigation@3"
+        },
+        {
+          "command": "performanceRadar.filter",
+          "when": "view == performanceRadar.dashboard",
+          "group": "1_actions"
+        },
+        {
+          "command": "performanceRadar.group",
+          "when": "view == performanceRadar.dashboard",
+          "group": "1_actions"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "performanceRadar.scanFolder",
+          "when": "explorerResourceIsFolder && resourceScheme == file",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "performanceRadar.ignoreFinding",
+          "when": "view == performanceRadar.dashboard && viewItem == finding"
+        },
+        {
+          "command": "performanceRadar.disableRule",
+          "when": "view == performanceRadar.dashboard && viewItem == finding"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "performanceRadar.openFinding",
+          "when": "false"
+        },
+        {
+          "command": "performanceRadar.ignoreFinding",
+          "when": "false"
+        },
+        {
+          "command": "performanceRadar.disableRule",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Performance Radar",
+      "properties": {
+        "performanceRadar.mode": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "save",
+            "edit"
+          ],
+          "default": "save",
+          "description": "Scan only on demand, on save, or while editing.",
+          "scope": "resource"
+        },
+        "performanceRadar.debounceMs": {
+          "type": "integer",
+          "default": 550,
+          "minimum": 150,
+          "maximum": 5000,
+          "description": "Delay before analyzing a changed document in edit mode.",
+          "scope": "resource"
+        },
+        "performanceRadar.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional workspace-relative gitignore-style patterns.",
+          "scope": "resource"
+        },
+        "performanceRadar.disabledRules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Rule IDs to omit from analysis.",
+          "scope": "resource"
+        },
+        "performanceRadar.maxFiles": {
+          "type": "integer",
+          "default": 5000,
+          "minimum": 1,
+          "maximum": 50000,
+          "description": "Maximum files checked per root during a folder or workspace scan.",
+          "scope": "resource"
+        },
+        "performanceRadar.maxFileBytes": {
+          "type": "integer",
+          "default": 512000,
+          "minimum": 1024,
+          "maximum": 2000000,
+          "description": "Maximum UTF-8 source file size in bytes.",
+          "scope": "resource"
+        },
+        "performanceRadar.decorations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show theme-aware markers in the overview ruler.",
+          "scope": "resource"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --test-isolation=none test/*.test.cjs",
+    "test:integration": "node scripts/test-integration.cjs",
+    "benchmark": "npm run build && node scripts/benchmark.cjs",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "typescript": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz"
+  }
+}
