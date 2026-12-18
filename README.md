@@ -55,10 +55,6 @@ flatpak run com.vscodium.codium --install-extension "$PWD/performance-radar-1.0.
 
 The app identifiers are documented by [Flathub for VS Code](https://flathub.org/en/apps/com.visualstudio.code) and [VSCodium](https://vscodium.com/install). Flatpak installation still needs validation.
 
-### C. Install from an extension registry
-
-Marketplace and Open VSX publication require publisher access. See [publishing instructions](docs/PUBLISHING.md).
-
 ## Quick start
 
 1. Open the [example folder](examples) as a workspace.
@@ -154,3 +150,4 @@ npm run benchmark
 ```
 
 The desktop test requires an installed VS Code and a display. Set `VSCODE_CLI` to the desktop binary if needed. See [validation notes](docs/VALIDATION.md), the [contribution guide](CONTRIBUTING.md) and the [MIT license](LICENSE).
+
